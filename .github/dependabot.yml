@@ -6,7 +6,19 @@ updates:
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 10
+    ignore:
+      # typescript-eslint の peer が typescript@"<6.1.0" のため、対応するまで major 更新を止める
+      # 対応後はこの ignore を削除すること
+      - dependency-name: 'typescript'
+        update-types:
+          - 'version-update:semver-major'
     groups:
+      # Storybook 本体と @storybook/* は peer で同一メジャーを要求するため、major も含めて 1 PR にまとめる
+      # （minor-and-patch より先に書くことで、こちらのグループが優先される）
+      storybook:
+        patterns:
+          - 'storybook'
+          - '@storybook/*'
       # patch / minor はまとめて 1 PR に（auto-merge ワークフローと相性が良い）
       minor-and-patch:
         update-types:
