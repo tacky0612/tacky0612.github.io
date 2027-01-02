@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import Profile from './Profile';
+import Projects from './Projects';
 
 const meta = {
-  title: 'Sections/Profile',
-  component: Profile,
+  title: 'Sections/Projects',
+  component: Projects,
   parameters: {
-    layout: 'centered',
+    layout: 'fullscreen',
   },
   tags: ['autodocs'],
-} satisfies Meta<typeof Profile>;
+} satisfies Meta<typeof Projects>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

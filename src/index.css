@@ -1,1 +1,16 @@
 @import 'tailwindcss';
+
+/* デザイントークン（bg-ink / text-brand / border-line などのユーティリティになる） */
+@theme {
+  --font-sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+
+  --color-ink: #0b1530;
+  --color-muted: #4a5673;
+  --color-brand: #1d4ed8;
+  --color-brand-dark: #1e3a8a;
+  --color-tint: #eaf1ff;
+  --color-pale: #f4f7fd;
+  --color-mist: #d9eeff;
+  --color-line: #dce4f2;
+  --color-rail: #c9d6f0;
+}

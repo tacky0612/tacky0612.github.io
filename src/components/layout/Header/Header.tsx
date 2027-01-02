@@ -1,90 +1,48 @@
-import { useState } from 'react';
-import { FaBars, FaTimes } from 'react-icons/fa';
-import { Button } from '../../ui/Button/Button';
+export type PageKey = 'home' | 'career';
 
-const Header: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
+interface HeaderProps {
+  current: PageKey;
+}
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
+const navItems: { key: PageKey | 'github'; label: string; href: string }[] = [
+  { key: 'home', label: 'トップ', href: '/' },
+  { key: 'career', label: 'キャリア', href: '/career/' },
+  { key: 'github', label: 'GitHub', href: 'https://github.com/tacky0612' },
+];
 
-  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-    e.preventDefault();
-    const element = document.querySelector(targetId);
-    if (element) {
-      element.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-      setIsOpen(false);
-    }
-  };
-
-  const scrollToTop = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setIsOpen(false);
-  };
-
-  return (
-    <header className="w-full shadow-md fixed top-0 z-50 bg-sky-400">
-      <nav className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <h1 className="text-xl font-bold">
-            <a href="#" onClick={scrollToTop} className="text-gray-900 hover:text-gray-700">
-              tacky0612.github.io
-            </a>
-          </h1>
-
-          <Button
-            onClick={toggleMenu}
-            variant="ghost"
-            size="sm"
-            className="md:hidden !p-2"
-            aria-label="メニューを開閉する"
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <FaTimes size={24} /> : <FaBars size={24} />}
-          </Button>
-
-          <div
-            className={`md:flex md:items-center md:space-x-8 ${isOpen ? 'block' : 'hidden'} absolute md:relative top-16 md:top-0 left-0 right-0 bg-white md:bg-transparent shadow-md md:shadow-none`}
-          >
-            <ul className="flex flex-col md:flex-row md:space-x-6 p-4 md:p-0">
-              <li>
+export const Header = ({ current }: HeaderProps) => (
+  <div className="bg-mist">
+    <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-5 max-sm:px-5 max-sm:py-3">
+      <a
+        href="/"
+        className="flex min-h-11 items-center text-xl font-extrabold text-ink hover:text-brand"
+      >
+        tacky0612
+      </a>
+      <nav aria-label="メインメニュー">
+        <ul className="flex flex-wrap gap-1 text-[15px] font-semibold max-sm:text-sm">
+          {navItems.map((item) => {
+            const isCurrent = item.key === current;
+            return (
+              <li key={item.key}>
                 <a
-                  href="#profile"
-                  onClick={(e) => handleSmoothScroll(e, '#profile')}
-                  className="block py-2 md:py-0 text-gray-700 hover:text-gray-900 transition-colors cursor-pointer"
+                  href={item.href}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={`inline-flex min-h-11 items-center px-3.5 max-sm:px-2.5 hover:text-brand ${
+                    isCurrent
+                      ? 'text-brand underline decoration-2 underline-offset-[6px]'
+                      : 'text-ink'
+                  }`}
                 >
-                  Profile
+                  {item.label}
                 </a>
               </li>
-              <li>
-                <a
-                  href="#skills"
-                  onClick={(e) => handleSmoothScroll(e, '#skills')}
-                  className="block py-2 md:py-0 text-gray-700 hover:text-gray-900 transition-colors cursor-pointer"
-                >
-                  Skills
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#links"
-                  onClick={(e) => handleSmoothScroll(e, '#links')}
-                  className="block py-2 md:py-0 text-gray-700 hover:text-gray-900 transition-colors cursor-pointer"
-                >
-                  Links
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
+            );
+          })}
+        </ul>
       </nav>
     </header>
-  );
-};
+  </div>
+);
 
 export default Header;

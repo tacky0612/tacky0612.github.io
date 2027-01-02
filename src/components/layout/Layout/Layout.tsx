@@ -1,19 +1,18 @@
 import { ReactNode } from 'react';
-import Header from '../Header/Header';
+import Header, { type PageKey } from '../Header/Header';
 import Footer from '../Footer/Footer';
 
 interface LayoutProps {
+  current: PageKey;
   children: ReactNode;
 }
 
-export const Layout = ({ children }: LayoutProps) => {
-  return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <Header />
-      <main className="container mx-auto px-4 py-8 mt-16 flex-grow">{children}</main>
-      <Footer />
-    </div>
-  );
-};
+export const Layout = ({ current, children }: LayoutProps) => (
+  <div className="flex min-h-screen flex-col bg-white font-sans text-ink">
+    <Header current={current} />
+    <main className="flex-grow">{children}</main>
+    <Footer />
+  </div>
+);
 
 export default Layout;

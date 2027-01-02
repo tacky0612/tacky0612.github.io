@@ -7,9 +7,10 @@
 
 ## 技術スタック
 
-- **React** + **TypeScript** — UI（ルーターを持たない単一ページ構成）
+- **React** + **TypeScript** — UI（トップとキャリアの 2 ページ。ルーターは使わず Vite のマルチページ構成）
 - **Vite** — 開発サーバー / ビルド
-- **Tailwind CSS** v4 — スタイリング（`@tailwindcss/postcss` 経由）
+- **Tailwind CSS** v4 — スタイリング（`@tailwindcss/postcss` 経由。色とフォントは `@theme` で定義）
+- **react-icons** — アイコン
 - **Storybook** — コンポーネントカタログ
 - **Vitest** + **Testing Library** + **vitest-axe** — ユニットテスト / アクセシビリティテスト
 - **ESLint**（typescript-eslint）/ **Prettier** — 静的解析 / 整形
@@ -65,12 +66,17 @@ npm run lint && npm run typecheck && npm run test && npm run format:check
 ## ディレクトリ構成
 
 ```
+index.html          # トップ（/）
+career/index.html   # キャリア（/career/）
 src/
+├── main.tsx        # トップのエントリ
+├── career.tsx      # キャリアのエントリ
+├── data/           # 表示内容（プロフィール・スキル・キャリアなど）。内容の変更はここ
 ├── components/
-│   ├── ui/         # 汎用プリミティブ（Button, Card, Section, ExternalLink など）
-│   ├── sections/   # ページの各セクション（Profile, Skills, Links）。表示内容はここに記述
+│   ├── ui/         # 汎用部品（Section, ExternalLink, IconLink, BrandIcon）
+│   ├── sections/   # ページの各セクション
 │   └── layout/     # Header, Footer, Layout
-├── pages/          # HomePage（セクションを並べる）
+├── pages/          # HomePage, CareerPage
 └── test/           # テストのセットアップ
 public/images/      # 画像などの静的アセット
 ```

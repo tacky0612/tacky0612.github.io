@@ -1,10 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
-import App from './App';
+import Layout from './components/layout/Layout/Layout';
+import HomePage from './pages/HomePage';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Layout current="home">
+      <HomePage />
+    </Layout>
   </StrictMode>
 );
