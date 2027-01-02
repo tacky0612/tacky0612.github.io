@@ -1,4 +1,5 @@
 import type { IconSpec, ImageIcon } from '../../../data/types';
+import { isImageIcon } from './isImageIcon';
 
 interface BrandIconProps {
   spec: IconSpec | ImageIcon;
@@ -8,7 +9,7 @@ interface BrandIconProps {
 
 /** react-icons のアイコン、または画像のロゴを装飾として表示する */
 export const BrandIcon = ({ spec, sizeClass = 'size-9' }: BrandIconProps) => {
-  if ('imageSrc' in spec) {
+  if (isImageIcon(spec)) {
     return (
       <img
         src={spec.imageSrc}

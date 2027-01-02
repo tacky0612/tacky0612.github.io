@@ -49,8 +49,8 @@ npm run lint && npm run typecheck && npm run test && npm run format:check && npm
 コンポーネントは 3 層に分離され、それぞれ `ComponentName/ComponentName.tsx` と `ComponentName.stories.tsx` をペアで持つ:
 
 - `src/components/ui/` — 汎用部品（`Section`, `ExternalLink`, `IconLink`, `BrandIcon`）。`Section` は `tone`（white / blue / pale / navy / mist）で背景色を切り替え、色面でセクションにメリハリをつける。
-- `src/components/sections/` — ページの各セクション。Home: `Hero` / `Strengths`（得意な領域のカルーセル。自動では切り替えない）/ `Skills` / `Projects` / `Certifications` / `CareerHighlights` / `SocialLinks`。キャリア: `CareerTimeline`（PC では中央線の左に学歴・職歴、右に資格。種類で絞り込める）。
-- `src/components/layout/` — `Header`, `Footer`, `Layout`, `SectionNav`（PC 表示＝1280px 以上で右端に出すページ内リンク。移動先は `src/data/sections.ts` で、各 `Section` の `id` と一致させる）。
+- `src/components/sections/` — ページの各セクション。Home: `Hero` / `Strengths`（得意な領域のカルーセル。CSS の scroll-snap で横に並べ、表示中のスライドは IntersectionObserver で判定する。自動では切り替えない）/ `Skills` / `Projects` / `Certifications` / `CareerHighlights` / `SocialLinks`。キャリア: `CareerTimeline`（PC では中央線の左に学歴・職歴、右に資格。種類で絞り込める）。
+- `src/components/layout/` — `Header`（スマホではハンバーガーメニュー）, `Footer`, `Layout`, `SectionNav`（PC 表示＝1280px 以上で右端に出すページ内リンク。表示中の判定は `findActiveSection`。移動先は `src/data/sections.ts` で、各 `Section` の `id` と一致させる）。
 
 アイコンは `react-icons`（`si` = ブランド、`fa` = 汎用）を使う。ブランドアイコンの色は各ブランドの色を `text-[#xxxxxx]` で指定する。公式の配布素材を使うロゴ（OpenTelemetry・Python）と、react-icons にないロゴ（はてなブログ・AtCoder）は `public/images/logos/` に置き、データでは `{ imageSrc }` で指定する。
 
@@ -66,10 +66,11 @@ npm run lint && npm run typecheck && npm run test && npm run format:check && npm
 
 ## 規約・注意点
 
-- **スタイリングは Tailwind（v4）のユーティリティクラスのみ**。className を組み立てる際はテンプレートリテラルで結合する。例外は実行時に値が決まるもの（カルーセルの `transform` など）だけで、そこだけ `style` を使う。
+- **スタイリングは Tailwind（v4）のユーティリティクラスのみ**。className を組み立てる際はテンプレートリテラルで結合する。インラインの `style` は使わない（値が実行時に決まるものが必要になったときだけ例外とする）。
 - **色とフォントは `src/index.css` の `@theme` にデザイントークンとして定義**している（`ink` / `muted` / `brand` / `brand-dark` / `tint` / `pale` / `mist` / `line` / `rail`、`font-sans`）。`bg-ink`・`text-brand` のように使い、同じ色の16進数を直接書かない。
 - スマホ対応は `max-sm:`（640px 未満）、キャリアのタイムラインの 1 列表示は `max-md:`（768px 未満）で切り替える。
-- アニメーションは `motion-reduce:` で止められるようにする。タッチ対象は 44px 以上（`min-h-11` / `size-11`）を確保する。
+- アニメーション（`transition-*` を含む）は `motion-reduce:transition-none` などで止められるようにする。
+- フォントは `index.html` / `career/index.html` で Google Fonts を preload で読み込む。使う太さ（Inter 400/700/800/900、Noto Sans JP 400/700/900）以外を足さない。タッチ対象は 44px 以上（`min-h-11` / `size-11`）を確保する。
 - **ESLint は `typescript-eslint` 経由で `.js` / `.jsx` / `.ts` / `.tsx` を検査**する。
 - TypeScript は `strict` かつ `noUnusedLocals` / `noUnusedParameters` 有効。未使用の import / 変数は typecheck を通らない。
 - `src/` に `console.*` を残すと CI が失敗する。

@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
+import { findActiveSection } from './findActiveSection';
 
-export interface SectionNavItem {
-  /** 移動先のセクションの id */
-  id: string;
-  label: string;
-}
+export type { SectionNavItem } from './findActiveSection';
+import type { SectionNavItem } from './findActiveSection';
 
 interface SectionNavProps {
   items: SectionNavItem[];
@@ -12,26 +10,30 @@ interface SectionNavProps {
 
 /**
  * PC 表示（1280px 以上）で画面の右端に出す、ページ内セクションへのリンク。
- * 表示中のセクションを強調し、ラベルはホバー・フォーカス時に表示する。
+ * スクロール位置から表示中のセクションを強調し、ラベルはホバー・フォーカス時に表示する。
  */
 export const SectionNav = ({ items }: SectionNavProps) => {
   const [activeId, setActiveId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((entry) => entry.isIntersecting);
-        if (visible) setActiveId(visible.target.id);
-      },
-      // 画面の縦中央付近にあるセクションを「表示中」とみなす
-      { rootMargin: '-45% 0px -50% 0px' }
-    );
-    for (const item of items) {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setActiveId(findActiveSection(items));
+    };
+    // スクロールのたびに計算せず、1 フレームに 1 回にまとめる
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, [items]);
 
   return (

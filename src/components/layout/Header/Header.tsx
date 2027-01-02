@@ -63,7 +63,7 @@ export const Header = ({ current }: HeaderProps) => {
           aria-label="メインメニュー"
           className={`max-sm:basis-full ${open ? '' : 'max-sm:hidden'}`}
         >
-          <ul className="flex flex-wrap gap-1 text-[15px] font-semibold max-sm:flex-col max-sm:gap-0 max-sm:border-t max-sm:border-ink/10 max-sm:py-2 max-sm:text-base">
+          <ul className="flex flex-wrap gap-1 text-[15px] font-bold max-sm:flex-col max-sm:gap-0 max-sm:border-t max-sm:border-ink/10 max-sm:py-2 max-sm:text-base">
             {navItems.map((item) => {
               const isCurrent = item.key === current;
               const className = `inline-flex min-h-11 items-center px-3.5 hover:text-brand max-sm:w-full max-sm:px-1 ${

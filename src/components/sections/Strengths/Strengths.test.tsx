@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Strengths from './Strengths';
 import { strengths } from '../../../data/strengths';
@@ -92,47 +92,87 @@ describe('Strengths（カルーセル）', () => {
   });
 });
 
-/** jsdom にはレイアウトがないので、スクロール枠とスライドの位置を与える */
-const setupLayout = (slideWidth = 1000) => {
-  const scroller = screen.getByRole('region', { name: '得意な領域の一覧' });
-  const slides = screen.getAllByRole('group', { hidden: true });
-  slides.forEach((slide, i) => {
-    Object.defineProperty(slide, 'offsetLeft', { configurable: true, value: i * slideWidth });
-  });
-  Object.defineProperty(scroller, 'offsetLeft', { configurable: true, value: 0 });
-  Object.defineProperty(scroller, 'clientWidth', { configurable: true, value: slideWidth });
-  Object.defineProperty(scroller, 'scrollWidth', {
-    configurable: true,
-    value: slideWidth * slides.length,
-  });
-  const scrollTo = vi.fn();
-  scroller.scrollTo = scrollTo;
-  return { scroller, scrollTo };
+/** jsdom には IntersectionObserver がないので、差し替えて「見えた」ことを手で通知する */
+const mockIntersectionObserver = () => {
+  let callback: IntersectionObserverCallback = () => {};
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(cb: IntersectionObserverCallback) {
+        callback = cb;
+      }
+      observe = () => {};
+      disconnect = () => {};
+    }
+  );
+  const slides = () => screen.getAllByRole('group', { hidden: true });
+  /** i 番目のスライドが枠の中に 6 割以上見えたことにする */
+  const show = (i: number) =>
+    act(() => {
+      callback(
+        [{ isIntersecting: true, target: slides()[i] } as unknown as IntersectionObserverEntry],
+        {} as IntersectionObserver
+      );
+    });
+  return { show };
 };
 
 describe('Strengths（scroll-snap との連動）', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
   it('「次の領域」で次のスライドの位置までスクロールする', async () => {
     const user = userEvent.setup();
     render(<Strengths />);
-    const { scrollTo } = setupLayout();
+    const scroller = screen.getByRole('region', { name: '得意な領域の一覧' });
+    const slides = screen.getAllByRole('group', { hidden: true });
+    Object.defineProperty(slides[1], 'offsetLeft', { configurable: true, value: 1000 });
+    const scrollTo = vi.fn();
+    scroller.scrollTo = scrollTo;
     await user.click(screen.getByRole('button', { name: '次の領域' }));
     expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ left: 1000 }));
   });
 
-  it('手でスクロールすると、左端に近いスライドが表示中になる', () => {
+  it('手でスクロールして枠に入ったスライドが表示中になる', () => {
+    const { show } = mockIntersectionObserver();
     render(<Strengths />);
-    const { scroller } = setupLayout();
-    scroller.scrollLeft = 2100;
-    fireEvent.scroll(scroller);
+    show(2);
     expect(currentTitle()).toBe(strengths[2].title);
     expect(screen.getByText(`3 / ${strengths.length}`)).toBeInTheDocument();
   });
 
-  it('右端まで送ると最後のスライドが表示中になる', () => {
+  it('ボタンで送っている途中に通過したスライドでは、表示中も件数も変わらない', async () => {
+    const { show } = mockIntersectionObserver();
+    const user = userEvent.setup();
     render(<Strengths />);
-    const { scroller } = setupLayout();
-    scroller.scrollLeft = 1000 * (strengths.length - 1);
-    fireEvent.scroll(scroller);
-    expect(currentTitle()).toBe(strengths[strengths.length - 1].title);
+    const scroller = screen.getByRole('region', { name: '得意な領域の一覧' });
+    scroller.scrollTo = vi.fn();
+    const last = strengths.length - 1;
+
+    await user.click(screen.getByRole('button', { name: `${strengths[last].title}を表示` }));
+    show(1); // 途中のスライドを通過
+    expect(currentTitle()).toBe(strengths[last].title);
+    expect(screen.getByText(`${last + 1} / ${strengths.length}`)).toBeInTheDocument();
+
+    show(last); // 目的のスライドに着いたら、また手のスクロールに追従する
+    show(0);
+    expect(currentTitle()).toBe(strengths[0].title);
+  });
+
+  it('目的のスライドに着かなくても、一定時間後には手のスクロールに追従する', async () => {
+    const { show } = mockIntersectionObserver();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<Strengths />);
+    screen.getByRole('region', { name: '得意な領域の一覧' }).scrollTo = vi.fn();
+
+    await user.click(screen.getByRole('button', { name: '次の領域' }));
+    act(() => {
+      vi.advanceTimersByTime(1100);
+    });
+    show(3);
+    expect(currentTitle()).toBe(strengths[3].title);
   });
 });
