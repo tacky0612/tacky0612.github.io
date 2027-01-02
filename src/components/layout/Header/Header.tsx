@@ -1,89 +1,103 @@
-import { useState } from 'react';
-import { FaBars, FaTimes } from 'react-icons/fa';
-import { Button } from '../../ui/Button/Button';
+import { useEffect, useId, useState } from 'react';
+import { FaBars, FaXmark } from 'react-icons/fa6';
+import { ExternalLink } from '../../ui/ExternalLink/ExternalLink';
 
-const Header: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
+export type PageKey = 'home' | 'career';
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
+interface HeaderProps {
+  current: PageKey;
+}
 
-  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-    e.preventDefault();
-    const element = document.querySelector(targetId);
-    if (element) {
-      element.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-      setIsOpen(false);
-    }
-  };
+const navItems: { key: PageKey | 'github'; label: string; href: string; external?: boolean }[] = [
+  { key: 'home', label: 'トップ', href: '/' },
+  { key: 'career', label: 'キャリア', href: '/career/' },
+  { key: 'github', label: 'GitHub', href: 'https://github.com/tacky0612', external: true },
+];
 
-  const scrollToTop = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setIsOpen(false);
-  };
+/**
+ * サイトのヘッダー。PC ではメニューを横に並べ、スマホ（640px 未満）ではハンバーガーメニューにする。
+ */
+export const Header = ({ current }: HeaderProps) => {
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+
+  // Esc キーでメニューを閉じる
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  const close = () => setOpen(false);
 
   return (
-    <header className="w-full shadow-md fixed top-0 z-50 bg-sky-400">
-      <nav className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <h1 className="text-xl font-bold">
-            <a href="#" onClick={scrollToTop} className="text-gray-900 hover:text-gray-700">
-              tacky0612.github.io
-            </a>
-          </h1>
+    <div className="bg-mist">
+      <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-5 max-sm:gap-0 max-sm:px-5 max-sm:py-2">
+        <a
+          href="/"
+          className="flex min-h-11 items-center text-xl font-extrabold text-ink hover:text-brand"
+        >
+          tacky0612.github.io
+        </a>
 
-          <Button
-            onClick={toggleMenu}
-            variant="ghost"
-            size="sm"
-            className="md:hidden !p-2"
-            aria-label="メニューを開閉する"
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <FaTimes size={24} /> : <FaBars size={24} />}
-          </Button>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-label={open ? 'メニューを閉じる' : 'メニューを開く'}
+          onClick={() => setOpen((v) => !v)}
+          className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-ink hover:bg-white/60 focus-visible:outline-3 focus-visible:outline-brand sm:hidden"
+        >
+          {open ? (
+            <FaXmark aria-hidden="true" className="size-6" />
+          ) : (
+            <FaBars aria-hidden="true" className="size-6" />
+          )}
+        </button>
 
-          <div
-            className={`md:flex md:items-center md:space-x-8 ${isOpen ? 'block' : 'hidden'} absolute md:relative top-16 md:top-0 left-0 right-0 bg-white md:bg-transparent shadow-md md:shadow-none`}
-          >
-            <ul className="flex flex-col md:flex-row md:space-x-6 p-4 md:p-0">
-              <li>
-                <a
-                  href="#profile"
-                  onClick={(e) => handleSmoothScroll(e, '#profile')}
-                  className="block py-2 md:py-0 text-gray-700 hover:text-gray-900 transition-colors cursor-pointer"
-                >
-                  Profile
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#skills"
-                  onClick={(e) => handleSmoothScroll(e, '#skills')}
-                  className="block py-2 md:py-0 text-gray-700 hover:text-gray-900 transition-colors cursor-pointer"
-                >
-                  Skills
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#links"
-                  onClick={(e) => handleSmoothScroll(e, '#links')}
-                  className="block py-2 md:py-0 text-gray-700 hover:text-gray-900 transition-colors cursor-pointer"
-                >
-                  Links
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
-    </header>
+        <nav
+          id={menuId}
+          aria-label="メインメニュー"
+          className={`max-sm:basis-full ${open ? '' : 'max-sm:hidden'}`}
+        >
+          <ul className="flex flex-wrap gap-1 text-[15px] font-bold max-sm:flex-col max-sm:gap-0 max-sm:border-t max-sm:border-ink/10 max-sm:py-2 max-sm:text-base">
+            {navItems.map((item) => {
+              const isCurrent = item.key === current;
+              const className = `inline-flex min-h-11 items-center px-3.5 hover:text-brand max-sm:w-full max-sm:px-1 ${
+                isCurrent ? 'text-brand underline decoration-2 underline-offset-[6px]' : 'text-ink'
+              }`;
+              return (
+                <li key={item.key}>
+                  {item.external ? (
+                    // サイト外へのリンクは、ほかの外部リンクと同じく新しいタブで開く
+                    <ExternalLink
+                      href={item.href}
+                      variant="unstyled"
+                      className={className}
+                      onClick={close}
+                    >
+                      {item.label}
+                    </ExternalLink>
+                  ) : (
+                    <a
+                      href={item.href}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      className={className}
+                      onClick={close}
+                    >
+                      {item.label}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </header>
+    </div>
   );
 };
 

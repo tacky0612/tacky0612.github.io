@@ -13,12 +13,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Home: Story = { args: { current: 'home' } };
 
-export const WithScroll: Story = {
-  render: () => (
-    <>
-      <Header />
-    </>
-  ),
-};
+export const Career: Story = { args: { current: 'career' } };
