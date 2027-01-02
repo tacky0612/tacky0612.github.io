@@ -4,6 +4,7 @@ import { axe } from 'vitest-axe';
 import Layout from '../components/layout/Layout/Layout';
 import HomePage from './HomePage';
 import CareerPage from './CareerPage';
+import { homeSections } from '../data/sections';
 
 describe('ページのアクセシビリティ', () => {
   it('トップページに axe の違反がなく、h1 が 1 つだけある', async () => {
@@ -24,6 +25,17 @@ describe('ページのアクセシビリティ', () => {
     );
     for (const name of ['GitHub', 'はてなブログ', 'AtCoder', 'X']) {
       expect(screen.getAllByRole('link', { name }).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('右端のナビの移動先がすべてトップページに存在する', () => {
+    const { container } = render(
+      <Layout current="home">
+        <HomePage />
+      </Layout>
+    );
+    for (const { id } of homeSections) {
+      expect(container.querySelector(`#${id}`)).not.toBeNull();
     }
   });
 

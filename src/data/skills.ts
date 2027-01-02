@@ -36,7 +36,7 @@ export const skillCategories: SkillCategory[] = [
         name: 'SQL',
         note: 'クエリ設計・データ取得',
         since: '2020〜',
-        icon: { icon: FaDatabase, colorClass: 'text-[#0B1530]' },
+        icon: { icon: FaDatabase, colorClass: 'text-ink' },
       },
     ],
   },

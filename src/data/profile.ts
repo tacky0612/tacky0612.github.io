@@ -15,7 +15,7 @@ export const socialLinks: SocialLink[] = [
   {
     label: 'GitHub',
     href: 'https://github.com/tacky0612',
-    icon: { icon: SiGithub, colorClass: 'text-[#0B1530]' },
+    icon: { icon: SiGithub, colorClass: 'text-ink' },
   },
   {
     label: 'はてなブログ',
@@ -30,6 +30,6 @@ export const socialLinks: SocialLink[] = [
   {
     label: 'X',
     href: 'https://x.com/tacky0612',
-    icon: { icon: SiX, colorClass: 'text-[#0B1530]' },
+    icon: { icon: SiX, colorClass: 'text-ink' },
   },
 ];

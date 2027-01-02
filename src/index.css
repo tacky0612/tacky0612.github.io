@@ -14,3 +14,15 @@
   --color-line: #dce4f2;
   --color-rail: #c9d6f0;
 }
+
+/* ページ内リンク（右端のセクションナビ）でなめらかにスクロールする。動きを減らす設定では無効 */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

@@ -10,7 +10,6 @@ interface SectionProps {
   tone?: SectionTone;
   /** 見出しの右側に置く要素（カルーセルの操作ボタンなど） */
   headerAside?: ReactNode;
-  className?: string;
 }
 
 const toneStyles: Record<SectionTone, string> = {
@@ -21,18 +20,11 @@ const toneStyles: Record<SectionTone, string> = {
   mist: 'bg-mist text-ink',
 };
 
-export const Section = ({
-  id,
-  title,
-  children,
-  tone = 'white',
-  headerAside,
-  className = '',
-}: SectionProps) => {
+export const Section = ({ id, title, children, tone = 'white', headerAside }: SectionProps) => {
   const headingId = `${id}-heading`;
 
   return (
-    <section id={id} aria-labelledby={headingId} className={`${toneStyles[tone]} ${className}`}>
+    <section id={id} aria-labelledby={headingId} className={toneStyles[tone]}>
       <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 py-22 max-sm:gap-7 max-sm:px-5 max-sm:py-14">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 id={headingId} className="text-[40px] font-black max-sm:text-[30px]">

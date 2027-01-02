@@ -1,13 +1,24 @@
 import { careerHighlights } from '../../../data/career';
+import type { CareerEvent } from '../../../data/types';
 import { Section } from '../../ui/Section/Section';
 
-export const CareerHighlights = () => (
+interface CareerHighlightsProps {
+  events?: CareerEvent[];
+}
+
+export const CareerHighlights = ({ events = careerHighlights }: CareerHighlightsProps) => (
   <Section id="career" title="キャリア">
     <ol className="flex flex-col border-t-2 border-ink">
-      {careerHighlights.map((item) => (
-        <li key={item.date} className="flex flex-wrap gap-x-8 gap-y-1 border-b border-line py-5">
-          <span className="flex-[0_0_100px] text-base font-extrabold text-brand">{item.date}</span>
-          <span className="flex-[1_1_320px] text-lg font-bold">{item.title}</span>
+      {events.map((event) => (
+        <li
+          key={`${event.date}-${event.title}`}
+          className="flex flex-wrap gap-x-8 gap-y-1 border-b border-line py-5"
+        >
+          <span className="flex-[0_0_100px] text-base font-extrabold text-brand">{event.date}</span>
+          <span className="flex-[1_1_320px] text-lg font-bold">
+            {event.shortTitle ?? event.title}
+            {event.current && '（現在）'}
+          </span>
         </li>
       ))}
     </ol>

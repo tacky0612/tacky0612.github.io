@@ -16,6 +16,8 @@ export const careerEvents: CareerEvent[] = [
     date: '2024.12',
     kind: 'cert',
     title: 'AWS Certified Solutions Architect – Associate 合格',
+    shortTitle: 'AWS Certified Solutions Architect – Associate',
+    highlight: true,
     ids: ['受験者 ID: AWS04382506', '登録番号: 490588236'],
     link: {
       href: 'https://www.credly.com/badges/211986c2-4745-4b2d-ac9f-77266ef757f5',
@@ -27,6 +29,8 @@ export const careerEvents: CareerEvent[] = [
     date: '2021.04',
     kind: 'cert',
     title: '応用情報技術者試験（AP）合格',
+    shortTitle: '応用情報技術者試験（AP）',
+    highlight: true,
     ids: ['第AP-2021-04-03483号'],
     icon: FaLaptopCode,
   },
@@ -34,6 +38,7 @@ export const careerEvents: CareerEvent[] = [
     date: '2020.04',
     kind: 'work',
     title: '都内企業に Web アプリケーションエンジニアとして新卒入社',
+    highlight: true,
     detail: 'C# / .NET によるサーバーサイド・Web API の開発を担当。',
     current: true,
     icon: FaBriefcase,
@@ -49,6 +54,7 @@ export const careerEvents: CareerEvent[] = [
     date: '2019.12',
     kind: 'edu',
     title: '豊橋技術科学大学大学院 工学研究科 情報・知能工学専攻 中退',
+    highlight: true,
     icon: FaGraduationCap,
   },
   {
@@ -69,6 +75,8 @@ export const careerEvents: CareerEvent[] = [
     date: '2018.04',
     kind: 'cert',
     title: '基本情報技術者試験（FE）合格',
+    shortTitle: '基本情報技術者試験（FE）',
+    highlight: true,
     ids: ['第FE-04-11307号'],
     icon: FaLaptopCode,
   },
@@ -76,6 +84,7 @@ export const careerEvents: CareerEvent[] = [
     date: '2018.03',
     kind: 'edu',
     title: '愛知工科大学 機械システム工学科 卒業',
+    highlight: true,
     icon: FaGraduationCap,
   },
   {
@@ -114,22 +123,14 @@ export const careerKindLabels = {
   cert: '資格',
 } as const;
 
-/** Home のキャリア欄に出す、学歴・職歴の主要な出来事 */
-export const careerHighlights = [
-  { date: '2020.04', title: '都内企業に Web アプリケーションエンジニアとして入社（現在）' },
-  { date: '2019.12', title: '豊橋技術科学大学大学院 工学研究科 情報・知能工学専攻 中退' },
-  { date: '2018.03', title: '愛知工科大学 機械システム工学科 卒業' },
-];
+/** トップページのキャリア欄に出す、学歴・職歴の主要な出来事（新しい順） */
+export const careerHighlights = careerEvents.filter((e) => e.highlight && e.kind !== 'cert');
 
-/** Home の資格欄に出す主な資格 */
-export const featuredCertification = {
-  date: '2024.12',
-  name: 'AWS Certified Solutions Architect – Associate',
-  number: '登録番号 490588236',
-  link: 'https://www.credly.com/badges/211986c2-4745-4b2d-ac9f-77266ef757f5',
-};
+/** トップページの資格欄に出す資格（新しい順）。先頭を大きく表示する */
+export const highlightedCertifications = careerEvents.filter(
+  (e) => e.highlight && e.kind === 'cert'
+);
 
-export const otherCertifications = [
-  { date: '2021.04', name: '応用情報技術者試験（AP）', number: '第AP-2021-04-03483号' },
-  { date: '2018.04', name: '基本情報技術者試験（FE）', number: '第FE-04-11307号' },
-];
+/** 資格の番号。登録番号があればそれを優先する */
+export const certificateNumber = (event: CareerEvent) =>
+  event.ids?.find((id) => id.startsWith('登録番号')) ?? event.ids?.[0];

@@ -1,13 +1,22 @@
 import { describe, it, expect } from 'vitest';
-import { careerEvents } from './career';
+import { careerEvents, careerHighlights, highlightedCertifications } from './career';
 import { skillCategories } from './skills';
 import { strengths } from './strengths';
 
 describe('データの整合性', () => {
+  it('キャリアの日付は YYYY.MM 形式', () => {
+    for (const e of careerEvents) expect(e.date).toMatch(/^\d{4}\.(0[1-9]|1[0-2])$/);
+  });
+
   it('キャリアの出来事は新しい順に並んでいる', () => {
-    const dates = careerEvents.map((e) => e.date.padEnd(7, '.99'));
+    const dates = careerEvents.map((e) => e.date);
     const sorted = [...dates].sort((a, b) => b.localeCompare(a));
     expect(dates).toEqual(sorted);
+  });
+
+  it('トップに出す資格と学歴・職歴がそれぞれ 1 件以上ある', () => {
+    expect(highlightedCertifications.length).toBeGreaterThan(0);
+    expect(careerHighlights.length).toBeGreaterThan(0);
   });
 
   it('現職は 1 件だけ', () => {

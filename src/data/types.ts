@@ -52,6 +52,10 @@ export interface CareerEvent {
   link?: { href: string; label: string };
   /** 現在も継続している（現職など） */
   current?: boolean;
+  /** トップページのキャリア欄・資格欄にも出す */
+  highlight?: boolean;
+  /** トップページで使う短い表示名（省略時は title） */
+  shortTitle?: string;
   icon: IconType;
 }
 

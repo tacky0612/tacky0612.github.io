@@ -15,4 +15,11 @@ describe('Header', () => {
     expect(career).toHaveAttribute('aria-current', 'page');
     expect(career).toHaveAttribute('href', '/career/');
   });
+
+  it('GitHub はほかの外部リンクと同じく新しいタブで安全に開く', () => {
+    render(<Header current="home" />);
+    const github = screen.getByRole('link', { name: 'GitHub' });
+    expect(github).toHaveAttribute('target', '_blank');
+    expect(github).toHaveAttribute('rel', 'noopener noreferrer');
+  });
 });

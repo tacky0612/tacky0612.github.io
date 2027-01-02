@@ -46,6 +46,36 @@ describe('Strengths（カルーセル）', () => {
     );
   });
 
+  it('全スライドを並べて高さをそろえ、表示中以外は支援技術から隠して操作できなくする', async () => {
+    const user = userEvent.setup();
+    render(<Strengths />);
+    const slides = screen.getAllByRole('group', { hidden: true });
+    expect(slides).toHaveLength(strengths.length);
+    expect(slides[0]).not.toHaveAttribute('aria-hidden', 'true');
+    expect(slides[1]).toHaveAttribute('aria-hidden', 'true');
+    expect(slides[1]).toHaveAttribute('inert');
+
+    await user.click(screen.getByRole('button', { name: '次の領域' }));
+    expect(slides[0]).toHaveAttribute('aria-hidden', 'true');
+    expect(slides[1]).not.toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('items が空のときは何も描画しない', () => {
+    const { container } = render(<Strengths items={[]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('表示中より items が短くなっても範囲外を参照せずに表示を続ける', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Strengths />);
+    await user.click(screen.getByRole('button', { name: `${strengths[3].title}を表示` }));
+    expect(currentTitle()).toBe(strengths[3].title);
+
+    rerender(<Strengths items={strengths.slice(0, 2)} />);
+    expect(currentTitle()).toBe(strengths[1].title);
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+  });
+
   it('開始年がない領域では開始年を表示しない', async () => {
     const user = userEvent.setup();
     render(<Strengths items={[{ ...strengths[0], since: undefined }, strengths[1]]} />);
