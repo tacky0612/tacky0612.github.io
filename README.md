@@ -1,85 +1,82 @@
 # tacky0612.github.io
 
-個人ポートフォリオサイトのソースコードです。
+[tacky0612](https://github.com/tacky0612) の個人ポートフォリオサイトのソースコードです。
+
+- サイト: https://tacky0612.github.io
+- Storybook: https://tacky0612.github.io/storybook/
 
 ## 技術スタック
 
-### フロントエンド
-- **React** (v19.1.1) - UIライブラリ
-- **TypeScript** - 型安全な開発
-- **Vite** - 高速なビルドツール
-- **React Router** (v7.8.0) - ルーティング
-- **Tailwind CSS** - ユーティリティファーストCSSフレームワーク
+- **React** + **TypeScript** — UI（ルーターを持たない単一ページ構成）
+- **Vite** — 開発サーバー / ビルド
+- **Tailwind CSS** v4 — スタイリング（`@tailwindcss/postcss` 経由）
+- **Storybook** — コンポーネントカタログ
+- **Vitest** + **Testing Library** + **vitest-axe** — ユニットテスト / アクセシビリティテスト
+- **ESLint**（typescript-eslint）/ **Prettier** — 静的解析 / 整形
 
-### 開発ツール
-- **Storybook** - コンポーネント開発環境
-- **ESLint** - コード品質管理
-- **PostCSS** / **Autoprefixer** - CSS処理
+各バージョンは [`package.json`](./package.json) を参照してください。
 
 ## セットアップ
 
 ### 前提条件
-- Node.js (v18以上推奨)
-- npm または yarn
+
+- **Node.js 22.12 以上**（Storybook 11 などの要件。[`.nvmrc`](./.nvmrc) で指定）
+- npm（`package-lock.json` を使用）
 
 ### インストール
 
 ```bash
-# リポジトリのクローン
 git clone https://github.com/tacky0612/tacky0612.github.io.git
 cd tacky0612.github.io
 
-# 依存関係のインストール
+nvm use       # .nvmrc の Node を使う場合
 npm install
 ```
 
 ## 開発
 
-### 開発サーバーの起動
-
 ```bash
-# Viteの開発サーバーとStorybookを同時に起動
-npm run dev
+npm run dev          # アプリ (http://localhost:5173) と Storybook (http://localhost:6006) を同時起動
+npm run dev:app      # アプリのみ
+npm run storybook    # Storybook のみ
 ```
 
-- アプリケーション: http://localhost:5173
-- Storybook: http://localhost:6006
+開発サーバーでは `/storybook` が Storybook にプロキシされます。
 
-### 個別起動
+## コマンド一覧
 
-```bash
-# アプリケーションのみ
-npm run dev:app
+| コマンド                                | 内容                                                     |
+| --------------------------------------- | -------------------------------------------------------- |
+| `npm run build`                         | アプリ + Storybook を `dist/` にビルド（デプロイと同じ） |
+| `npm run build:app` / `build:storybook` | 個別にビルド                                             |
+| `npm run preview`                       | ビルド成果物のプレビュー                                 |
+| `npm run lint` / `lint:fix`             | ESLint                                                   |
+| `npm run typecheck`                     | 型チェック（`tsc --noEmit`）                             |
+| `npm run format` / `format:check`       | Prettier による整形 / 整形チェック（`src/` 対象）        |
+| `npm run test` / `test:watch`           | Vitest（1 回実行 / 監視モード）                          |
+| `npm run coverage`                      | カバレッジ付きテスト（`coverage/` に出力）               |
 
-# Storybookのみ
-npm run storybook
-```
-
-## ビルド
-
-```bash
-# プロダクションビルド（アプリケーションとStorybook）
-npm run build
-
-# アプリケーションのみビルド
-npm run build:app
-
-# Storybookのみビルド
-npm run build:storybook
-```
-
-ビルド成果物は `dist/` ディレクトリに出力されます。
-
-## その他のコマンド
+PR を出す前に、CI と同じチェックをローカルで実行できます:
 
 ```bash
-# ESLintの実行
-npm run lint
-
-# プロダクションビルドのプレビュー
-npm run preview
+npm run lint && npm run typecheck && npm run test && npm run format:check
 ```
 
-## デプロイ
+## ディレクトリ構成
 
-GitHub Pagesへの自動デプロイが設定されています。`main`ブランチへのプッシュで自動的にビルド・デプロイされます。
+```
+src/
+├── components/
+│   ├── ui/         # 汎用プリミティブ（Button, Card, Section, ExternalLink など）
+│   ├── sections/   # ページの各セクション（Profile, Skills, Links）。表示内容はここに記述
+│   └── layout/     # Header, Footer, Layout
+├── pages/          # HomePage（セクションを並べる）
+└── test/           # テストのセットアップ
+public/images/      # 画像などの静的アセット
+```
+
+## CI / デプロイ
+
+- **PR**: lint / typecheck / build、ユニットテスト、整形・`console.*` チェック、依存関係の監査、Lighthouse、CodeQL を実行します。
+- **デプロイ**: `main` への push で GitHub Actions がビルドし、GitHub Pages に公開します。
+- **依存関係の更新**: Dependabot が週次で PR を作成します（patch / minor は CI 通過後に自動マージ）。
