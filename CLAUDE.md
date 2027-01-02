@@ -4,43 +4,42 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-`tacky0612` の個人ポートフォリオサイト。React 19 + TypeScript + Vite で構築し、GitHub Pages に自動デプロイされる単一ページの静的サイト。
+`tacky0612` の個人ポートフォリオサイト。React + TypeScript + Vite で構築し、GitHub Pages に自動デプロイされる単一ページの静的サイト。セットアップ・コマンド一覧・ディレクトリ構成など人向けの説明は `README.md` にあり、このファイルは作業時の規約と注意点に絞る。
+
+- **Node.js 22.12 以上が必須**（Storybook 11 などの要件）。`.nvmrc` と `package.json` の `engines` で指定し、CI も `.nvmrc` を参照する。ローカルの Node が新しすぎると CI との差に気づけないので、Node 要件の絡む変更は CI の結果まで確認する。
+- パッケージマネージャは npm のみ（`package-lock.json`）。
 
 ## コマンド
 
 ```bash
 npm run dev            # Vite (5173) と Storybook (6006) を同時起動
-npm run dev:app        # アプリのみ (Vite)
-npm run storybook      # Storybook のみ (6006)
-
 npm run build          # アプリ + Storybook を dist/ にビルド（デプロイと同じ）
-npm run build:app      # アプリのみ
-
 npm run lint           # ESLint（--fix は lint:fix）
-npm run typecheck      # tsc --noEmit（型チェックはここでのみ実行）
+npm run typecheck      # tsc --noEmit
 npm run format         # Prettier で src/ を整形（format:check で確認のみ）
 npm run test           # Vitest（1回実行）。test:watch は監視モード
 npm run coverage       # Vitest + カバレッジ（coverage/ に出力）
-npm run preview        # ビルド成果物のプレビュー
 ```
 
-テストは **Vitest + Testing Library**（jsdom 環境）。テストは対象と同じ階層に `Xxx.test.tsx` として置く。セットアップは `src/test/setup.ts`（jest-dom マッチャー登録・`cleanup`・`vitest-axe` マッチャー登録）。アクセシビリティ検証は `vitest-axe` の `axe()` + `toHaveNoViolations()` を `*.a11y.test.tsx` で行う。UI の見た目確認は Storybook。
+**PR 前には CI で失敗する項目をローカルで確認する:**
 
-## CI / デプロイ
+```bash
+npm run lint && npm run typecheck && npm run test && npm run format:check && npm run build
+```
 
-- **PR validation** (`pr-validation.yml`): `main` への PR で lint / typecheck / build（Node 22）、Vitest カバレッジ、Prettier 整形チェック、`src/` の `console.*` 検出を実行。**整形崩れと `console.*` は CI を失敗させる**（`npm audit` のみ情報提供扱い）。
-- **CodeQL** (`codeql.yml`): push / PR / 週次で JS/TS の静的セキュリティ解析。
-- **Lighthouse CI** (`lighthouse.yml` + `lighthouserc.json`): PR で `build:app` の `dist/` を監査。accessibility / SEO は 0.9 未満で失敗、performance / best-practices は警告。
-- **Deploy** (`deploy.yml`): `main` push で `npm run build` → `dist/` を GitHub Pages へ公開。
-- Dependabot: `.github/dependabot.yml` で npm / github-actions を週次更新。patch / minor は `dependabot-auto-merge.yml` で自動マージ。
+`vite build` と Vitest は型チェックをしない。型エラーは `npm run typecheck` でしか検出されない。
+
+## テスト
+
+**Vitest + Testing Library**（jsdom 環境）。テストは対象と同じ階層に `Xxx.test.tsx` として置く。セットアップは `src/test/setup.ts`（jest-dom マッチャー登録・`cleanup`・`vitest-axe` マッチャー登録）。アクセシビリティ検証は `vitest-axe` の `axe()` + `toHaveNoViolations()` を `*.a11y.test.tsx` で行う。UI の見た目確認は Storybook。
 
 ## アーキテクチャ
 
-エントリは `src/main.tsx` → `App.tsx`（`Layout` で `HomePage` を包む）。ルーターは持たない単一ページ構成で、セクション間移動は `Header` のアンカー + スムーズスクロール（`element.scrollIntoView` / `window.scrollTo`）で行う。`HomePage` が `Profile` / `Skills` / `Links` セクションを縦に並べる。
+エントリは `src/main.tsx` → `App.tsx`（`Layout` で `src/pages/HomePage.tsx` を包む）。ルーターは持たない単一ページ構成で、セクション間移動は `Header` のアンカー + スムーズスクロール（`element.scrollIntoView` / `window.scrollTo`）で行う。`HomePage` が `Profile` / `Skills` / `Links` セクションを縦に並べる。
 
 コンポーネントは 3 層に分離され、それぞれ `ComponentName/ComponentName.tsx` と `ComponentName.stories.tsx` をペアで持つ:
 
-- `src/components/ui/` — 汎用プリミティブ（`Button`, `Card`, `Section`, `ExternalLink` など）。variant / size を props でオブジェクトマップ（`variantStyles` 等）から引く方式。
+- `src/components/ui/` — 汎用プリミティブ（`Button`, `Card`, `Section`, `SectionBackground`, `ExternalLink`）。variant / size などを props で受け取り、オブジェクトマップ（`variantStyles` 等）からクラスを引く方式。
 - `src/components/sections/` — ページの各セクション（`Profile`, `Skills`, `Links`）。表示するプロフィール・スキル・リンクの実データはこれらのファイル内にハードコードされている。内容変更はここを編集する。
 - `src/components/layout/` — `Header`, `Footer`, `Layout`。
 
@@ -48,8 +47,36 @@ npm run preview        # ビルド成果物のプレビュー
 
 ## 規約・注意点
 
-- **スタイリングは Tailwind のユーティリティクラスのみ**。className を組み立てる際はテンプレートリテラルで結合する（`Button.tsx` 参照）。カスタムテーマ拡張は未使用。
-- **ESLint は `typescript-eslint` 経由で `.js` / `.jsx` / `.ts` / `.tsx` を検査**する。型レベルの検証は別途 `npm run typecheck`（`tsc --noEmit`）で行う。
-- TypeScript は `strict` かつ `noUnusedLocals` / `noUnusedParameters` 有効。未使用の import / 変数はビルドを通さない。
-- Vite の `base: './'`（相対パス）で GitHub Pages に対応。`public/` の静的アセットは `/images/...` のように絶対パスで参照する。
-- 開発時、Vite は `/storybook` を 6006 の Storybook にプロキシする（`vite.config.js`）。
+- **スタイリングは Tailwind（v4）のユーティリティクラスのみ**。`src/index.css` は `@import 'tailwindcss'` だけで、カスタムテーマ拡張は未使用。className を組み立てる際はテンプレートリテラルで結合する（`Button.tsx` 参照）。
+- **ESLint は `typescript-eslint` 経由で `.js` / `.jsx` / `.ts` / `.tsx` を検査**する。
+- TypeScript は `strict` かつ `noUnusedLocals` / `noUnusedParameters` 有効。未使用の import / 変数は typecheck を通らない。
+- `src/` に `console.*` を残すと CI が失敗する。
+- Vite の `base: './'`（相対パス）で GitHub Pages に対応。`public/` の静的アセットは `/images/...` のように絶対パスで参照する。Storybook も `staticDirs: ['../public']` で同じパスを使う。存在しないパスを参照しないこと。
+- 開発時、Vite は `/storybook` を 6006 の Storybook にプロキシする（`vite.config.js`）。本番では `dist/storybook/` に Storybook が出力され、`/storybook/` で公開される。
+- `.storybook/storybook.lock` は Storybook CLI が書き込むファイル。手で編集せず、CLI が変更したらそのままコミットする。
+
+## CI / デプロイ
+
+- **PR validation** (`pr-validation.yml`): `main` への PR で lint / typecheck / build（アプリ + Storybook）、Vitest カバレッジ、Prettier 整形チェック、`src/` の `console.*` 検出を実行。**整形崩れと `console.*` は CI を失敗させる**（`npm audit` のみ情報提供扱い）。
+- **CodeQL** (`codeql.yml`): push / PR / 週次で JS/TS の静的セキュリティ解析。
+- **Lighthouse CI** (`lighthouse.yml` + `lighthouserc.json`): PR で `build:app` の `dist/` を監査。accessibility / SEO は 0.9 未満で失敗、performance / best-practices は警告。
+- **Deploy** (`deploy.yml`): `main` push で `npm run build` → `dist/` を GitHub Pages へ公開。
+
+### 必須チェック（ルールセット）
+
+`main` はリポジトリのルールセット `main_protection` で保護されており（classic な branch protection ではない。`gh api repos/{owner}/{repo}/rulesets` で確認する）、次のジョブ名が必須チェックになっている:
+
+- `Lint / Typecheck / Build (22.x)`（matrix の値がジョブ名に入る）
+- `Unit Tests`
+- `Format / Console`
+
+**ジョブ名・matrix の値を変えると、必須チェックが報告されずに全 PR がマージできなくなる。** 変更する場合はルールセット側も同時に更新する。
+
+## Dependabot
+
+`.github/dependabot.yml` で npm / github-actions を週次更新。patch / minor は `dependabot-auto-merge.yml` で自動マージ（グループ PR は含まれる最大の更新種別で判定される）。
+
+- **`storybook` と `@storybook/*` はグループ化し、major も含めて同時に更新する。** peer で同一メジャーを要求するため、片方だけ上げると `npm ci` が ERESOLVE で失敗する。
+- **`typescript` の major 更新は ignore 中。** `typescript-eslint` の peer が TypeScript 7 に未対応のため。対応したら ignore を削除する。
+- Dependabot PR の CI が全ジョブ失敗している場合は、まず `npm ci` の ERESOLVE（peer の衝突）を疑う。
+- 手動でメジャー更新する際、`npm install` がロックファイルの古いエントリに引きずられて ERESOLVE になることがある。その場合は `package-lock.json` から該当パッケージ群（例: `node_modules/@storybook/*`）のエントリを削除して `npm install` し直し、`rm -rf node_modules && npm ci` で再現性を確認する。

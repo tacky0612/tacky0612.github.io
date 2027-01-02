@@ -26,6 +26,8 @@ jobs:
 
     strategy:
       matrix:
+        # ジョブ名 "Lint / Typecheck / Build (22.x)" はルールセット main_protection の必須チェック。
+        # 変更する場合はルールセット側も更新すること（.nvmrc とメジャーを揃える）
         node-version: [22.x]
 
     steps:
@@ -65,7 +67,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install dependencies
@@ -94,7 +96,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install dependencies
@@ -125,7 +127,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install dependencies
