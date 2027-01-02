@@ -36,7 +36,7 @@ describe('データの整合性', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('リンクは GitHub → X → はてなブログ → AtCoder → Instagram → YouTube の順に並ぶ', () => {
+  it('リンクは GitHub → X → はてなブログ → AtCoder → Instagram → YouTube → Storybook の順に並ぶ', () => {
     expect(socialLinks.map((l) => l.label)).toEqual([
       'GitHub',
       'X',
@@ -44,6 +44,7 @@ describe('データの整合性', () => {
       'AtCoder',
       'Instagram',
       'YouTube',
+      'Storybook',
     ]);
   });
 });

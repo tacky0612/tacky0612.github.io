@@ -58,7 +58,7 @@ npm run lint && npm run typecheck && npm run test && npm run format:check && npm
 
 - AWS・Claude（Anthropic）のロゴは許諾なしでは使えないため、汎用アイコン（`FaCloud`・`FaRobot` など）で表す。AWS 認定は、Credly の正規バッジ（`public/images/logos/aws-certified-solutions-architect-associate.png`）を加工せず、白い背景の上に単独で置く（`CareerEvent.badge`）。
 - GitHub・X のロゴは黒か白のみ（`text-black`）。
-- Instagram は単色のグリフ（黒を推奨、29px 以上、周りにグリフの半分以上の余白）。YouTube は公式の赤・Almost Black（`#212121`）・白のみ。
+- Instagram は単色のグリフ（黒を推奨、29px 以上、周りにグリフの半分以上の余白）。YouTube は公式の赤・Almost Black（`#212121`）・白のみ。Storybook は公式素材を自由に使い、カスタマイズしてよい（リンク欄では黒）。
 - OpenTelemetry・Python は公式の配色でしか使えない。react-icons の単色アイコンは使わず、公式の配布ファイル（`public/images/logos/`）を使う。濃い背景に置くときは、色を変えずに白い台に載せる。
 - ロゴの色は公式の色のままにする（白抜き・色替えをしない）。フッターの商標表記は消さない。
 

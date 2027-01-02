@@ -1,4 +1,4 @@
-import { SiGithub, SiInstagram, SiX, SiYoutube } from 'react-icons/si';
+import { SiGithub, SiInstagram, SiStorybook, SiX, SiYoutube } from 'react-icons/si';
 import type { SocialLink } from './types';
 
 export const profile = {
@@ -13,7 +13,8 @@ export const profile = {
 
 /**
  * アイコンだけで表示するリンク（表示順）。色は各社のブランドガイドラインに従う:
- * GitHub・X は黒、Instagram は単色の黒、YouTube は単色の Almost Black（#212121）。
+ * GitHub・X は黒、Instagram は単色の黒、YouTube は単色の Almost Black（#212121）、
+ * Storybook は黒（storybookjs/brand の素材は自由に使い、カスタマイズしてよいとされている）。
  */
 export const socialLinks: SocialLink[] = [
   {
@@ -45,5 +46,11 @@ export const socialLinks: SocialLink[] = [
     label: 'YouTube',
     href: 'https://www.youtube.com/channel/UC2_GzSBKDFw2enGzea7ZZ2w',
     icon: { icon: SiYoutube, colorClass: 'text-[#212121]' },
+  },
+  {
+    label: 'Storybook',
+    // このサイトのコンポーネントカタログ（デプロイ時に dist/storybook/ に出力される）
+    href: '/storybook/',
+    icon: { icon: SiStorybook, colorClass: 'text-black' },
   },
 ];

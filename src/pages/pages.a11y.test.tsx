@@ -23,7 +23,15 @@ describe('ページのアクセシビリティ', () => {
         <HomePage />
       </Layout>
     );
-    for (const name of ['GitHub', 'X', 'はてなブログ', 'AtCoder', 'Instagram', 'YouTube']) {
+    for (const name of [
+      'GitHub',
+      'X',
+      'はてなブログ',
+      'AtCoder',
+      'Instagram',
+      'YouTube',
+      'Storybook',
+    ]) {
       expect(screen.getAllByRole('link', { name }).length).toBeGreaterThan(0);
     }
   });
