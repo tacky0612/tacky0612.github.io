@@ -28,7 +28,7 @@ npm run preview        # ビルド成果物のプレビュー
 
 ## CI / デプロイ
 
-- **PR validation** (`pr-validation.yml`): `main` への PR で lint / typecheck / build（Node 20・22）、Vitest カバレッジ、Prettier 整形チェック、`src/` の `console.*` 検出を実行。**整形崩れと `console.*` は CI を失敗させる**（`npm audit` のみ情報提供扱い）。
+- **PR validation** (`pr-validation.yml`): `main` への PR で lint / typecheck / build（Node 22）、Vitest カバレッジ、Prettier 整形チェック、`src/` の `console.*` 検出を実行。**整形崩れと `console.*` は CI を失敗させる**（`npm audit` のみ情報提供扱い）。
 - **CodeQL** (`codeql.yml`): push / PR / 週次で JS/TS の静的セキュリティ解析。
 - **Lighthouse CI** (`lighthouse.yml` + `lighthouserc.json`): PR で `build:app` の `dist/` を監査。accessibility / SEO は 0.9 未満で失敗、performance / best-practices は警告。
 - **Deploy** (`deploy.yml`): `main` push で `npm run build` → `dist/` を GitHub Pages へ公開。
