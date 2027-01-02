@@ -1,6 +1,19 @@
-import { profile } from '../../../data/profile';
+import { profile as defaultProfile } from '../../../data/profile';
 
-export const Hero = () => (
+export interface HeroProfile {
+  name: string;
+  introduction: string;
+  images: {
+    icon: { src: string; alt: string };
+    photo: { src: string; alt: string };
+  };
+}
+
+interface HeroProps {
+  profile?: HeroProfile;
+}
+
+export const Hero = ({ profile = defaultProfile }: HeroProps) => (
   <section
     aria-label="プロフィール"
     className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-18 px-6 pt-16 pb-30 max-sm:gap-10 max-sm:px-5 max-sm:pt-6 max-sm:pb-22"

@@ -36,7 +36,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.stories.tsx', 'src/main.tsx', 'src/career.tsx', 'src/vite-env.d.ts'],
+      exclude: ['src/**/*.stories.tsx', 'src/stories/**', 'src/main.tsx', 'src/career.tsx', 'src/vite-env.d.ts'],
     },
   },
 })

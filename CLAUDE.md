@@ -64,6 +64,8 @@ npm run lint && npm run typecheck && npm run test && npm run format:check && npm
 
 新規コンポーネント追加時は同じ `Xxx/Xxx.tsx` + `Xxx/Xxx.stories.tsx` の構成に従う（Storybook は `src/**/*.stories.tsx` を自動収集）。
 
+**ストーリーの書き方:** セクションの `Default` ストーリーは、デザイン確認用の仮データ（`src/stories/placeholders.ts`。仮の文言とダミー画像 `public/images/placeholder/`）で表示し、実際の内容は `RealData`（表示名「実データ」）ストーリーで確認する。そのため、セクションは表示するデータを props で受け取り、省略時に `src/data/` の実データを使う作りにする。ページ全体は `Pages/HomePage`・`Pages/CareerPage` で確認できる。
+
 ## 規約・注意点
 
 - **スタイリングは Tailwind（v4）のユーティリティクラスのみ**。className を組み立てる際はテンプレートリテラルで結合する。インラインの `style` は使わない（値が実行時に決まるものが必要になったときだけ例外とする）。
