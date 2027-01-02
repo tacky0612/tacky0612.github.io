@@ -1,5 +1,5 @@
 import {
-  FaAws,
+  FaAward,
   FaBriefcase,
   FaCubes,
   FaGraduationCap,
@@ -23,7 +23,11 @@ export const careerEvents: CareerEvent[] = [
       href: 'https://www.credly.com/badges/211986c2-4745-4b2d-ac9f-77266ef757f5',
       label: 'Credly で認定を確認',
     },
-    icon: FaAws,
+    badge: {
+      src: '/images/logos/aws-certified-solutions-architect-associate.png',
+      alt: 'AWS Certified Solutions Architect – Associate 認定バッジ',
+    },
+    icon: FaAward,
   },
   {
     date: '2021.04',
@@ -68,7 +72,6 @@ export const careerEvents: CareerEvent[] = [
     date: '2018.04',
     kind: 'edu',
     title: '豊橋技術科学大学大学院 工学研究科 情報・知能工学専攻 入学',
-    detail: '研究で Python を使用。',
     icon: FaGraduationCap,
   },
   {
@@ -114,6 +117,12 @@ export const careerEvents: CareerEvent[] = [
     title: 'ITパスポート試験 合格',
     ids: ['第IP-2015-10-00442号'],
     icon: FaLaptopCode,
+  },
+  {
+    date: '2014.04',
+    kind: 'edu',
+    title: '愛知工科大学 機械システム工学科 入学',
+    icon: FaGraduationCap,
   },
 ];
 

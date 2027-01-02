@@ -39,6 +39,19 @@ describe('CareerTimeline', () => {
     expect(screen.getByText('現在')).toBeInTheDocument();
   });
 
+  it('公式バッジがある資格はバッジを白い背景の上に単独で表示し、汎用アイコンを出さない', () => {
+    render(<CareerTimeline />);
+    const badges = screen.getAllByRole('img');
+    expect(badges).toHaveLength(careerEvents.filter((e) => e.badge).length);
+    const [badge] = badges;
+    expect(badge).toHaveAccessibleName('AWS Certified Solutions Architect – Associate 認定バッジ');
+    expect(badge.parentElement).toHaveClass('bg-white');
+    expect(badge.parentElement?.children).toHaveLength(1);
+
+    const card = badge.closest('article')!;
+    expect(card.querySelectorAll('svg')).toHaveLength(0);
+  });
+
   it('資格の番号と認定確認リンクを表示する', () => {
     render(<CareerTimeline />);
     expect(screen.getByText('第AP-2021-04-03483号')).toBeInTheDocument();

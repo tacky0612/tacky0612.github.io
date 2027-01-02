@@ -33,45 +33,64 @@ const dotStyles: Record<CareerKind, string> = {
 
 const EventCard = ({ event }: { event: CareerEvent }) => {
   const Icon = event.icon;
+  const { badge } = event;
   return (
     <article
-      className={`flex flex-col gap-2 rounded-2xl border p-5 max-sm:p-4 ${
+      className={`flex flex-wrap items-center gap-x-5 gap-y-4 rounded-2xl border p-5 max-sm:p-4 ${
         event.current ? 'border-brand bg-pale' : 'border-line bg-white'
       }`}
     >
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-tint">
-          <Icon aria-hidden="true" className="size-5.5 text-brand" />
-        </span>
-        <span className="text-[15px] font-extrabold tracking-[0.02em] text-brand">
-          {event.date}
-        </span>
-        <span className={`rounded-md px-2.5 py-0.5 text-xs font-bold ${chipStyles[event.kind]}`}>
-          {careerKindLabels[event.kind]}
-        </span>
-        {event.current && (
-          <span className="rounded-md bg-brand px-2.5 py-0.5 text-xs font-bold text-white">
-            現在
+      <div className="flex min-w-[200px] flex-1 flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+          {/* 公式バッジがある資格は、バッジと意味が重なる汎用アイコンを出さない */}
+          {!badge && (
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-tint">
+              <Icon aria-hidden="true" className="size-5.5 text-brand" />
+            </span>
+          )}
+          <span className="text-[15px] font-extrabold tracking-[0.02em] text-brand">
+            {event.date}
           </span>
+          <span className={`rounded-md px-2.5 py-0.5 text-xs font-bold ${chipStyles[event.kind]}`}>
+            {careerKindLabels[event.kind]}
+          </span>
+          {event.current && (
+            <span className="rounded-md bg-brand px-2.5 py-0.5 text-xs font-bold text-white">
+              現在
+            </span>
+          )}
+        </div>
+        <h3 className="text-[17px] leading-[1.6] font-bold">{event.title}</h3>
+        {event.detail && <p className="text-sm leading-[1.8] text-muted">{event.detail}</p>}
+        {event.ids && (
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted tabular-nums">
+            {event.ids.map((id) => (
+              <span key={id}>{id}</span>
+            ))}
+          </p>
+        )}
+        {event.link && (
+          <ExternalLink
+            href={event.link.href}
+            variant="unstyled"
+            className="inline-flex min-h-11 items-center self-start text-sm font-bold text-brand hover:text-brand-dark"
+          >
+            {event.link.label} ↗
+          </ExternalLink>
         )}
       </div>
-      <h3 className="text-[17px] leading-[1.6] font-bold">{event.title}</h3>
-      {event.detail && <p className="text-sm leading-[1.8] text-muted">{event.detail}</p>}
-      {event.ids && (
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted tabular-nums">
-          {event.ids.map((id) => (
-            <span key={id}>{id}</span>
-          ))}
-        </p>
-      )}
-      {event.link && (
-        <ExternalLink
-          href={event.link.href}
-          variant="unstyled"
-          className="inline-flex min-h-11 items-center self-start text-sm font-bold text-brand hover:text-brand-dark"
-        >
-          {event.link.label} ↗
-        </ExternalLink>
+      {badge && (
+        // 公式の認定バッジ: 加工せず、白い背景の上に、ほかの要素と重ねずに置く
+        <div className="shrink-0 bg-white">
+          <img
+            src={badge.src}
+            alt={badge.alt}
+            width={600}
+            height={600}
+            loading="lazy"
+            className="block size-24 max-sm:size-20"
+          />
+        </div>
       )}
     </article>
   );

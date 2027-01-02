@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Strengths from './Strengths';
 import { strengths } from '../../../data/strengths';
@@ -60,6 +60,13 @@ describe('Strengths（カルーセル）', () => {
     expect(slides[1]).not.toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('公式素材の画像アイコンは img として元の色のまま表示する', () => {
+    const { container } = render(<Strengths />);
+    expect(
+      container.querySelector('img[src="/images/logos/opentelemetry-icon-color.svg"]')
+    ).not.toBeNull();
+  });
+
   it('items が空のときは何も描画しない', () => {
     const { container } = render(<Strengths items={[]} />);
     expect(container).toBeEmptyDOMElement();
@@ -82,5 +89,50 @@ describe('Strengths（カルーセル）', () => {
     expect(screen.queryByText(strengths[0].since!)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '次の領域' }));
     expect(screen.getByText(strengths[1].since!)).toBeInTheDocument();
+  });
+});
+
+/** jsdom にはレイアウトがないので、スクロール枠とスライドの位置を与える */
+const setupLayout = (slideWidth = 1000) => {
+  const scroller = screen.getByRole('region', { name: '得意な領域の一覧' });
+  const slides = screen.getAllByRole('group', { hidden: true });
+  slides.forEach((slide, i) => {
+    Object.defineProperty(slide, 'offsetLeft', { configurable: true, value: i * slideWidth });
+  });
+  Object.defineProperty(scroller, 'offsetLeft', { configurable: true, value: 0 });
+  Object.defineProperty(scroller, 'clientWidth', { configurable: true, value: slideWidth });
+  Object.defineProperty(scroller, 'scrollWidth', {
+    configurable: true,
+    value: slideWidth * slides.length,
+  });
+  const scrollTo = vi.fn();
+  scroller.scrollTo = scrollTo;
+  return { scroller, scrollTo };
+};
+
+describe('Strengths（scroll-snap との連動）', () => {
+  it('「次の領域」で次のスライドの位置までスクロールする', async () => {
+    const user = userEvent.setup();
+    render(<Strengths />);
+    const { scrollTo } = setupLayout();
+    await user.click(screen.getByRole('button', { name: '次の領域' }));
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ left: 1000 }));
+  });
+
+  it('手でスクロールすると、左端に近いスライドが表示中になる', () => {
+    render(<Strengths />);
+    const { scroller } = setupLayout();
+    scroller.scrollLeft = 2100;
+    fireEvent.scroll(scroller);
+    expect(currentTitle()).toBe(strengths[2].title);
+    expect(screen.getByText(`3 / ${strengths.length}`)).toBeInTheDocument();
+  });
+
+  it('右端まで送ると最後のスライドが表示中になる', () => {
+    render(<Strengths />);
+    const { scroller } = setupLayout();
+    scroller.scrollLeft = 1000 * (strengths.length - 1);
+    fireEvent.scroll(scroller);
+    expect(currentTitle()).toBe(strengths[strengths.length - 1].title);
   });
 });

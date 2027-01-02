@@ -1,20 +1,21 @@
-import { FaAws, FaDatabase } from 'react-icons/fa';
+import { FaCloud, FaCodeBranch, FaDatabase, FaRobot } from 'react-icons/fa';
 import {
-  SiClaude,
   SiDotnet,
   SiGithub,
   SiGithubactions,
   SiGnubash,
   SiGo,
-  SiOpentelemetry,
-  SiPython,
   SiReact,
   SiTerraform,
   SiTypescript,
 } from 'react-icons/si';
-import type { SkillCategory } from './types';
+import type { IconSpec, SkillCategory } from './types';
 
-const aws = { icon: FaAws, colorClass: 'text-[#232F3E]' };
+/**
+ * 商標ガイドライン上、ロゴの利用に許諾が必要なもの（AWS・Claude）は汎用アイコンで表す。
+ * OpenTelemetry・Python は公式の配布素材（public/images/logos/）を色を変えずに使う。
+ */
+const generic = (icon: IconSpec['icon']): IconSpec => ({ icon, colorClass: 'text-brand' });
 
 export const skillCategories: SkillCategory[] = [
   {
@@ -43,7 +44,7 @@ export const skillCategories: SkillCategory[] = [
   {
     name: 'クラウド / IaC',
     skills: [
-      { name: 'AWS', note: 'インフラ構築・コスト最適化', since: '2023〜', icon: aws },
+      { name: 'AWS', note: 'インフラ構築・コスト最適化', since: '2023〜', icon: generic(FaCloud) },
       {
         name: 'Terraform',
         note: 'インフラの構成管理（IaC）',
@@ -65,7 +66,7 @@ export const skillCategories: SkillCategory[] = [
         name: 'React',
         note: 'コンポーネントベースの画面開発',
         since: '2024〜',
-        icon: { icon: SiReact, colorClass: 'text-[#087EA4]' },
+        icon: { icon: SiReact, colorClass: 'text-[#61DAFB]' },
       },
     ],
   },
@@ -76,19 +77,19 @@ export const skillCategories: SkillCategory[] = [
         name: 'Claude Code',
         note: 'ハーネスを整備した AI エージェント開発',
         since: '2025〜',
-        icon: { icon: SiClaude, colorClass: 'text-[#D97757]' },
+        icon: generic(FaRobot),
       },
       {
         name: 'GitHub Actions',
         note: 'CI/CD・継続的デリバリー',
         since: '2024〜',
-        icon: { icon: SiGithubactions, colorClass: 'text-[#2088FF]' },
+        icon: { icon: SiGithubactions, colorClass: 'text-black' },
       },
       {
         name: 'CodePipeline / CodeBuild / CodeDeploy',
         note: 'AWS 上での継続的デリバリー',
         since: '2024〜',
-        icon: aws,
+        icon: generic(FaCodeBranch),
       },
     ],
   },
@@ -99,18 +100,20 @@ export const skillCategories: SkillCategory[] = [
         name: 'o11y（OpenTelemetry）',
         note: 'アプリケーションの可観測性',
         since: '2024〜',
-        icon: { icon: SiOpentelemetry, colorClass: 'text-[#425CC7]' },
+        // CNCF 公式のフルカラーアイコン（github.com/cncf/artwork）
+        icon: { imageSrc: '/images/logos/opentelemetry-icon-color.svg' },
       },
       {
         name: 'GitHub Enterprise',
         note: 'Organization Owner として組織を管理',
         since: '2022〜',
-        icon: { icon: SiGithub, colorClass: 'text-[#181717]' },
+        icon: { icon: SiGithub, colorClass: 'text-black' },
       },
       {
         name: 'Python',
         note: '業務効率化のための一時的なスクリプト',
-        icon: { icon: SiPython, colorClass: 'text-[#3776AB]' },
+        // PSF 公式の 2 色ロゴ（python.org/community/logos）
+        icon: { imageSrc: '/images/logos/python-logo-only.png' },
       },
       {
         name: 'Shell スクリプト',

@@ -20,6 +20,10 @@
   html {
     scroll-behavior: smooth;
   }
+  /* 画面端まで広げたカルーセル（100vw）で、スクロールバー幅ぶんの横スクロールが出ないようにする */
+  body {
+    overflow-x: clip;
+  }
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

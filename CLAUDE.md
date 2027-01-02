@@ -52,7 +52,15 @@ npm run lint && npm run typecheck && npm run test && npm run format:check && npm
 - `src/components/sections/` — ページの各セクション。Home: `Hero` / `Strengths`（得意な領域のカルーセル。自動では切り替えない）/ `Skills` / `Projects` / `Certifications` / `CareerHighlights` / `SocialLinks`。キャリア: `CareerTimeline`（PC では中央線の左に学歴・職歴、右に資格。種類で絞り込める）。
 - `src/components/layout/` — `Header`, `Footer`, `Layout`, `SectionNav`（PC 表示＝1280px 以上で右端に出すページ内リンク。移動先は `src/data/sections.ts` で、各 `Section` の `id` と一致させる）。
 
-アイコンは `react-icons`（`si` = ブランド、`fa` = 汎用）を使う。ブランドアイコンの色は各ブランドの色を `text-[#xxxxxx]` で指定する。はてなブログ・AtCoder のように react-icons にないロゴは `public/images/` の画像を使う。
+アイコンは `react-icons`（`si` = ブランド、`fa` = 汎用）を使う。ブランドアイコンの色は各ブランドの色を `text-[#xxxxxx]` で指定する。公式の配布素材を使うロゴ（OpenTelemetry・Python）と、react-icons にないロゴ（はてなブログ・AtCoder）は `public/images/logos/` に置き、データでは `{ imageSrc }` で指定する。
+
+**ロゴは各社の商標ガイドラインに従う。** ブランドロゴを足すときは、先に各社の規定を確認する:
+
+- AWS・Claude（Anthropic）のロゴは許諾なしでは使えないため、汎用アイコン（`FaCloud`・`FaRobot` など）で表す。AWS 認定は、Credly の正規バッジ（`public/images/logos/aws-certified-solutions-architect-associate.png`）を加工せず、白い背景の上に単独で置く（`CareerEvent.badge`）。
+- GitHub・X のロゴは黒か白のみ（`text-black`）。
+- Instagram は単色のグリフ（黒を推奨、29px 以上、周りにグリフの半分以上の余白）。YouTube は公式の赤・Almost Black（`#212121`）・白のみ。
+- OpenTelemetry・Python は公式の配色でしか使えない。react-icons の単色アイコンは使わず、公式の配布ファイル（`public/images/logos/`）を使う。濃い背景に置くときは、色を変えずに白い台に載せる。
+- ロゴの色は公式の色のままにする（白抜き・色替えをしない）。フッターの商標表記は消さない。
 
 新規コンポーネント追加時は同じ `Xxx/Xxx.tsx` + `Xxx/Xxx.stories.tsx` の構成に従う（Storybook は `src/**/*.stories.tsx` を自動収集）。
 

@@ -19,5 +19,5 @@ export const ReactIcon: Story = {
 };
 
 export const Image: Story = {
-  args: { spec: { imageSrc: '/images/hatena-blog-logo-s.png' }, sizeClass: 'size-12' },
+  args: { spec: { imageSrc: '/images/logos/hatena-blog-logo-s.png' }, sizeClass: 'size-12' },
 };

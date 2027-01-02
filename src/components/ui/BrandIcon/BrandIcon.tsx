@@ -1,7 +1,7 @@
-import type { IconSpec } from '../../../data/types';
+import type { IconSpec, ImageIcon } from '../../../data/types';
 
 interface BrandIconProps {
-  spec: IconSpec | { imageSrc: string };
+  spec: IconSpec | ImageIcon;
   /** Tailwind のサイズクラス（例: "size-9"） */
   sizeClass?: string;
 }

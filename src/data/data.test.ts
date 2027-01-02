@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { careerEvents, careerHighlights, highlightedCertifications } from './career';
 import { skillCategories } from './skills';
+import { socialLinks } from './profile';
 import { strengths } from './strengths';
 
 describe('データの整合性', () => {
@@ -33,5 +34,16 @@ describe('データの整合性', () => {
   it('得意な領域の id に重複がない', () => {
     const ids = strengths.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('リンクは GitHub → X → はてなブログ → AtCoder → Instagram → YouTube の順に並ぶ', () => {
+    expect(socialLinks.map((l) => l.label)).toEqual([
+      'GitHub',
+      'X',
+      'はてなブログ',
+      'AtCoder',
+      'Instagram',
+      'YouTube',
+    ]);
   });
 });

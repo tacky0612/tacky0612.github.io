@@ -1,5 +1,4 @@
-import { FaAws, FaCode } from 'react-icons/fa';
-import { SiClaude, SiOpentelemetry } from 'react-icons/si';
+import { FaCloud, FaCode, FaRobot } from 'react-icons/fa';
 import type { Strength } from './types';
 
 export const strengths: Strength[] = [
@@ -27,7 +26,8 @@ export const strengths: Strength[] = [
       'アプリケーションサーバーのインフラ構築',
       'リソースの見直しによるクラウドコストの最適化',
     ],
-    icon: FaAws,
+    // AWS ロゴは許諾なしで使えず、認定バッジは資格欄・キャリアでのみ使うため汎用アイコンにする
+    icon: FaCloud,
   },
   {
     id: 'o11y',
@@ -40,11 +40,13 @@ export const strengths: Strength[] = [
       'トレース・メトリクス・ログの収集と可視化',
       '計測データをもとにした性能改善・障害調査',
     ],
-    icon: SiOpentelemetry,
+    // CNCF 公式のフルカラーアイコン（github.com/cncf/artwork）
+    icon: { imageSrc: '/images/logos/opentelemetry-icon-color.svg' },
   },
   {
     id: 'ai-agent',
     title: 'AI エージェントを用いた開発',
+    since: '2025年〜',
     description:
       'Claude Code のハーネス（指示書・スキル・フックなど）を整備し、AI エージェントと協働しながら開発を進めています。',
     points: [
@@ -52,6 +54,6 @@ export const strengths: Strength[] = [
       'AI エージェントを活用した実装・レビュー・調査',
       'CI と組み合わせた品質の担保',
     ],
-    icon: SiClaude,
+    icon: FaRobot,
   },
 ];
