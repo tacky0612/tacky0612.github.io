@@ -52,11 +52,11 @@ export const WithIcon: Story = {
 
 export const WithImage: Story = {
   args: {
-    title: 'AWS',
-    imageUrl: '/images/aws-logo.png',
-    headerBgColor: 'bg-orange-600',
+    title: 'Terraform',
+    imageUrl: '/images/HashiCorpTerraform.png',
+    headerBgColor: 'bg-purple-700',
     headerTextColor: 'text-white',
-    children: <p>Amazon Web Services cloud platform.</p>,
+    children: <p>Infrastructure as Code tool by HashiCorp.</p>,
   },
 };
 
